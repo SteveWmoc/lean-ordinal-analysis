@@ -34,23 +34,28 @@ theorem eval_blockWithTail (index arg : G0) (coeff : Nat) (tail : G0)
 /-- Transport a sequence certificate through addition of a fixed ordinal on
 the left, provided that the new entries and target are computed by syntax. -/
 private def liftAdd {a target : G0} (data : LimitSequenceData a)
-    (prefix : Ordinal.{0}) (f : Nat → G0)
-    (hseq : ∀ n, eval (f n) = prefix + eval (data.seq n))
-    (htarget : eval target = prefix + eval a) : LimitSequenceData target where
+    (f : Nat → G0)
+    (h : ∃ base : Ordinal.{0},
+      (∀ n, eval (f n) = base + eval (data.seq n)) ∧
+      eval target = base + eval a) : LimitSequenceData target where
   seq := f
   isSuccLimit := by
+    obtain ⟨base, _, htarget⟩ := h
     rw [htarget]
-    exact Ordinal.isSuccLimit_add prefix data.isSuccLimit
+    exact Ordinal.isSuccLimit_add base data.isSuccLimit
   strictMono := by
+    obtain ⟨_, hseq, _⟩ := h
     intro m n hmn
     apply (lt_iff_eval_lt _ _).2
     rw [hseq m, hseq n]
     exact (add_lt_add_iff_left _).2 ((lt_iff_eval_lt _ _).1 (data.strictMono hmn))
   lt n := by
+    obtain ⟨_, hseq, htarget⟩ := h
     apply (lt_iff_eval_lt _ _).2
     rw [hseq n, htarget]
     exact (add_lt_add_iff_left _).2 ((lt_iff_eval_lt _ _).1 (data.lt n))
   cofinal := by
+    obtain ⟨_, hseq, htarget⟩ := h
     intro α hα
     rw [htarget] at hα
     obtain ⟨β, hβ, hαβ⟩ :=
@@ -73,11 +78,12 @@ def LimitSequenceData.prependBlock {tail : G0} (data : LimitSequenceData tail)
     (harg : eval arg < Ordinal.veblen (eval index) (eval arg))
     (htail : eval tail < Ordinal.veblen (eval index) (eval arg)) :
     LimitSequenceData (blockWithTail index arg coeff tail harg htail) :=
-  liftAdd data (Ordinal.veblen (eval index) (eval arg) * (coeff.succ : Ordinal.{0}))
+  liftAdd data
     (fun n => blockWithTail index arg coeff (data.seq n) harg
       (data.seq_lt_principal htail n))
-    (fun n => eval_blockWithTail _ _ _ _ _ _)
-    (eval_blockWithTail _ _ _ _ _ _)
+    ⟨Ordinal.veblen (eval index) (eval arg) * (coeff.succ : Ordinal.{0}),
+      fun n => eval_blockWithTail _ _ _ _ _ _,
+      eval_blockWithTail _ _ _ _ _ _⟩
 
 @[simp]
 theorem LimitSequenceData.prependBlock_seq {tail : G0} (data : LimitSequenceData tail)
@@ -102,10 +108,11 @@ def LimitSequenceData.veblenCoefficient {index arg : G0}
     (data : LimitSequenceData (veblen index arg)) (k : Nat)
     (harg : eval arg < Ordinal.veblen (eval index) (eval arg)) :
     LimitSequenceData (veblenMulNat index arg k.succ.succ) :=
-  liftAdd data (Ordinal.veblen (eval index) (eval arg) * (k.succ : Ordinal.{0}))
+  liftAdd data
     (fun n => blockWithTail index arg k (data.seq n) harg (data.principalSeq_lt n))
-    (fun n => eval_blockWithTail _ _ _ _ _ _)
-    (by rw [eval_veblenMulNat, eval_veblen, Nat.cast_succ, mul_add_one])
+    ⟨Ordinal.veblen (eval index) (eval arg) * (k.succ : Ordinal.{0}),
+      fun n => eval_blockWithTail _ _ _ _ _ _,
+      by rw [eval_veblenMulNat, eval_veblen, Nat.cast_succ, mul_add_one]⟩
 
 @[simp]
 theorem LimitSequenceData.veblenCoefficient_seq {index arg : G0}
