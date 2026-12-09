@@ -42,3 +42,5 @@ import OrdinalAnalysis.Examples.Gamma0VeblenZeroSequence
 import OrdinalAnalysis.Gamma0.Successor
 import OrdinalAnalysis.Gamma0.VeblenSuccessorSequence
 import OrdinalAnalysis.Examples.Gamma0VeblenSuccessorSequence
+import OrdinalAnalysis.Gamma0.VeblenLimitIndexSequence
+import OrdinalAnalysis.Examples.Gamma0VeblenLimitIndexSequence
