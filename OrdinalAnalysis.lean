@@ -48,3 +48,5 @@ import OrdinalAnalysis.Gamma0.SumSequence
 import OrdinalAnalysis.Examples.Gamma0SumSequence
 import OrdinalAnalysis.Gamma0.Classifier
 import OrdinalAnalysis.Examples.Gamma0Classifier
+import OrdinalAnalysis.Gamma0.VeblenDispatch
+import OrdinalAnalysis.Examples.Gamma0VeblenDispatch
